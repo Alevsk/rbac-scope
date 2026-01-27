@@ -112,9 +112,11 @@ jobs:
             ${{ env.CONTAINER_REGISTRY }}/${{ env.IMAGE_OWNER }}/${{ env.IMAGE_NAME }}:latest
           cache-from: type=gha,scope=${{ github.ref_name }}
           cache-to: type=gha,mode=max,scope=${{ github.ref_name }}
-          # Pass version to Docker build args if Dockerfile uses it
+          # Pass version info to Docker build args
           build-args: |
             VERSION=${{ steps.get_version.outputs.version }}
+            COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ github.event.head_commit.timestamp }}
   github-release:
     name: Create GitHub Release
     needs: [create-release-artifacts, build-push-image]

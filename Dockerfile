@@ -1,6 +1,11 @@
 # Build stage
 FROM golang:1.24.3-alpine AS builder
 
+# Build arguments for version information
+ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_TIME=unknown
+
 WORKDIR /app
 
 # Install build dependencies
@@ -13,13 +18,24 @@ RUN go mod download
 # Copy the rest of the source code
 COPY . .
 
-# Build the application
-RUN make build
+# Build the application with version information
+RUN make build VERSION=${VERSION} COMMIT_HASH=${COMMIT} BUILD_TIMESTAMP=${BUILD_TIME}
 
 # Final stage
 FROM alpine:3.19
 
 WORKDIR /app
+
+# Add labels for container metadata
+ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_TIME=unknown
+LABEL org.opencontainers.image.title="rbac-scope"
+LABEL org.opencontainers.image.description="Kubernetes RBAC policy analyzer"
+LABEL org.opencontainers.image.version="${VERSION}"
+LABEL org.opencontainers.image.revision="${COMMIT}"
+LABEL org.opencontainers.image.created="${BUILD_TIME}"
+LABEL org.opencontainers.image.source="https://github.com/Alevsk/rbac-scope"
 
 # Install runtime dependencies
 RUN apk add --no-cache ca-certificates

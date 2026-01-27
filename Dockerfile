@@ -1,10 +1,14 @@
-# Build stage
-FROM golang:1.24.3-alpine AS builder
+# Build stage - use the build platform for compilation
+FROM --platform=$BUILDPLATFORM golang:1.24.3-alpine AS builder
 
 # Build arguments for version information
 ARG VERSION=dev
 ARG COMMIT=unknown
 ARG BUILD_TIME=unknown
+
+# Target platform args (automatically set by buildx)
+ARG TARGETOS
+ARG TARGETARCH
 
 WORKDIR /app
 
@@ -18,8 +22,11 @@ RUN go mod download
 # Copy the rest of the source code
 COPY . .
 
-# Build the application with version information
-RUN make build VERSION=${VERSION} COMMIT_HASH=${COMMIT} BUILD_TIMESTAMP=${BUILD_TIME}
+# Build the application with cross-compilation
+# CGO_ENABLED=0 for static binary, GOOS/GOARCH for target platform
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -ldflags "-X main.version=${VERSION} -X main.commit=${COMMIT} -X main.date=${BUILD_TIME}" \
+    -o bin/rbac-scope ./cmd/rbac-scope
 
 # Final stage
 FROM alpine:3.19

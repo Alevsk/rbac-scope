@@ -140,13 +140,13 @@ func (e *WorkloadExtractor) Extract(ctx context.Context, manifests []*renderer.M
 func (e *WorkloadExtractor) extractPodWorkload(metadata, spec map[string]interface{}) *Workload {
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypePod,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(spec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -181,13 +181,13 @@ func (e *WorkloadExtractor) extractDeploymentWorkload(metadata, spec map[string]
 	}
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypeDeployment,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(templateSpec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -222,13 +222,13 @@ func (e *WorkloadExtractor) extractStatefulSetWorkload(metadata, spec map[string
 	}
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypeStatefulSet,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(templateSpec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -263,13 +263,13 @@ func (e *WorkloadExtractor) extractDaemonSetWorkload(metadata, spec map[string]i
 	}
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypeDaemonSet,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(templateSpec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -304,13 +304,13 @@ func (e *WorkloadExtractor) extractJobWorkload(metadata, spec map[string]interfa
 	}
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypeJob,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(templateSpec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -355,13 +355,13 @@ func (e *WorkloadExtractor) extractCronJobWorkload(metadata, spec map[string]int
 	}
 
 	namespace := "default" // Default namespace for cluster scoped resources
-	if ns, ok := metadata["namespace"]; ok {
-		namespace = ns.(string)
+	if ns, ok := metadata["namespace"].(string); ok {
+		namespace = ns
 	}
 
 	workload := &Workload{
 		Type:            WorkloadTypeCronJob,
-		Name:            metadata["name"].(string),
+		Name:            getStringValue(metadata, "name"),
 		Namespace:       namespace,
 		ServiceAccount:  getStringValue(templateSpec, "serviceAccountName"),
 		Labels:          toStringMap(metadata["labels"]),
@@ -391,10 +391,8 @@ func (e *WorkloadExtractor) extractCronJobWorkload(metadata, spec map[string]int
 
 // Validate checks if the manifests can be processed
 func (e *WorkloadExtractor) Validate(manifests []*renderer.Manifest) error {
-	if len(manifests) == 0 {
-		return ErrInvalidInput
-	}
-
+	// Allow empty manifest lists — charts may render to no output when
+	// templates are conditionally disabled or produce only comments.
 	return nil
 }
 

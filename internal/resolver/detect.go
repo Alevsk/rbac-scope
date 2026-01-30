@@ -58,6 +58,14 @@ func DetectRendererType(dirPath string) (RendererType, error) {
 		}
 	}
 
+	// Heuristic: if the directory has a templates/ subdirectory, it is
+	// likely a Helm chart extracted without its Chart.yaml (some older
+	// chart versions or extraction glitches can produce this layout).
+	templatesDir := filepath.Join(dirPath, "templates")
+	if info, err := os.Stat(templatesDir); err == nil && info.IsDir() {
+		return RendererTypeHelm, nil
+	}
+
 	return RendererTypeYAML, nil
 }
 

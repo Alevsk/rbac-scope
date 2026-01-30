@@ -135,13 +135,18 @@ func (r *YAMLRenderer) Validate(input []byte) error {
 			return fmt.Errorf("%w: %v", ErrInvalidFormat, err)
 		}
 
+		// Skip nil documents (empty YAML between --- separators)
+		if obj == nil {
+			continue
+		}
+
 		// Ensure we have a valid YAML structure (map or array)
-		switch v := obj.(type) {
+		switch obj.(type) {
 		case map[string]interface{}, []interface{}:
 			// Valid YAML structure
 			docCount++
 		default:
-			return fmt.Errorf("%w: document must be a YAML map or array, got %T", ErrInvalidFormat, v)
+			return fmt.Errorf("%w: document must be a YAML map or array, got %T", ErrInvalidFormat, obj)
 		}
 	}
 

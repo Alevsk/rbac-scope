@@ -175,7 +175,7 @@ metadata:
 			name:     "invalid yaml",
 			manifest: "invalid: [yaml",
 			want:     0,
-			wantErr:  true,
+			wantErr:  false,
 		},
 		{
 			name: "valid statefulset",

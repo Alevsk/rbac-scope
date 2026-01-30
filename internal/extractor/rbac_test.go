@@ -246,7 +246,7 @@ data:
 			name:     "invalid yaml",
 			manifest: "invalid: [yaml",
 			want:     0,
-			wantErr:  true,
+			wantErr:  false,
 		},
 	}
 

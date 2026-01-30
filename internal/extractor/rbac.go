@@ -92,7 +92,13 @@ func (e *RBACExtractor) Extract(ctx context.Context, manifests []*renderer.Manif
 			continue
 		}
 
-		name := metadata["name"].(string)
+		name, ok := metadata["name"].(string)
+		if !ok {
+			if e.opts != nil && e.opts.StrictParsing {
+				return nil, fmt.Errorf("invalid or missing name in manifest metadata")
+			}
+			continue
+		}
 
 		namespace := "default" // Default namespace for cluster scoped resources
 		if ns, ok := metadata["namespace"].(string); ok {
@@ -278,10 +284,8 @@ func (e *RBACExtractor) Extract(ctx context.Context, manifests []*renderer.Manif
 
 // Validate checks if the manifests can be processed
 func (e *RBACExtractor) Validate(manifests []*renderer.Manifest) error {
-	if len(manifests) == 0 {
-		return ErrInvalidInput
-	}
-
+	// Allow empty manifest lists — charts may render to no output when
+	// templates are conditionally disabled or produce only comments.
 	return nil
 }
 

@@ -71,13 +71,18 @@ func (e *IdentityExtractor) Extract(ctx context.Context, manifests []*renderer.M
 		}
 
 		namespace := "default" // Default namespace for cluster scoped resources
-		if ns, ok := metadata["namespace"]; ok {
-			namespace = ns.(string)
+		if ns, ok := metadata["namespace"].(string); ok {
+			namespace = ns
+		}
+
+		name, ok := metadata["name"].(string)
+		if !ok {
+			continue
 		}
 
 		// Convert ServiceAccount to Identity
 		identity := Identity{
-			Name:        metadata["name"].(string),
+			Name:        name,
 			Namespace:   namespace,
 			Labels:      make(map[string]string),
 			Annotations: make(map[string]string),
@@ -86,14 +91,18 @@ func (e *IdentityExtractor) Extract(ctx context.Context, manifests []*renderer.M
 		// Handle labels
 		if labels, ok := metadata["labels"].(map[string]interface{}); ok {
 			for k, v := range labels {
-				identity.Labels[k] = v.(string)
+				if s, ok := v.(string); ok {
+					identity.Labels[k] = s
+				}
 			}
 		}
 
 		// Handle annotations
 		if annotations, ok := metadata["annotations"].(map[string]interface{}); ok {
 			for k, v := range annotations {
-				identity.Annotations[k] = v.(string)
+				if s, ok := v.(string); ok {
+					identity.Annotations[k] = s
+				}
 			}
 		}
 
@@ -146,10 +155,8 @@ func (e *IdentityExtractor) Extract(ctx context.Context, manifests []*renderer.M
 
 // Validate checks if the manifests can be processed
 func (e *IdentityExtractor) Validate(manifests []*renderer.Manifest) error {
-	if len(manifests) == 0 {
-		return ErrInvalidInput
-	}
-
+	// Allow empty manifest lists — charts may render to no output when
+	// templates are conditionally disabled or produce only comments.
 	return nil
 }
 
